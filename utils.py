@@ -475,8 +475,9 @@ def Set_Excel_printer(ws, Data_count):
 Reset_Pagebreake
 デフォルトの改ページ設定を補正する vba コードのアルゴリズムを実現する
 ＠＠＠マージンを変更した場合は修正要 ＠＠＠
-1ページ目：17データ、2ページ目：21データ
-' 1ページ目のデータ数D>12And D<18の時　⇒　最終データ前に改ページ
+20261214修正　vbaの仕様にあわせる
+1ページ目：16データ、2ページ目：20データ
+' 1ページ目のデータ数D>12And D<17の時　⇒　最終データ前に改ページ
 ' 最終ページのデータ数D > 17,18, 19, 20  ⇒　　最終データ前に改ページ
 ' ifは一つの条件がTrueの場合：他の条件には入らない
 ' 改ページ処理が不要なもの(正常)は通り抜ける（処理なし）
@@ -485,11 +486,11 @@ Reset_Pagebreake
 from openpyxl.worksheet.pagebreak import Break
 def Reset_Pagebreake(ws, Data_count):
   Header_Lines = 9 # 料金確認票のヘッダーが9行ある
-  if Data_count > 12 and Data_count < 18:                # 1ページ目のデータ数　⇒　改ページを最終データ前に
+  if Data_count > 12 and Data_count < 17:                # 1ページ目のデータ数　⇒　改ページを最終データ前に
     print(f"DBG: 改ページ再設定１：Data_cout: {Data_count}")
-  elif (Data_count >18) and (Data_count - 17) % 21  > 16: # 最終ページのデータ個数が17-20　⇒　改ページを16番目データに
+  elif (Data_count >17) and (Data_count - 16) % 20  > 16: # 最終ページのデータ個数が17-20　⇒　改ページを16番目データに
     print(f"DBG: 改ページ再設定２：Data_cout: {Data_count}")
-  elif (Data_count > 18) and (Data_count - 17) % 21 == 0: # 最終ページのデータ個数が20 ⇒ 改ページを最終データの前に
+  elif (Data_count > 17) and (Data_count - 16) % 20 == 0: # 最終ページのデータ個数が20 ⇒ 改ページを最終データの前に
     print(f"DBG: 改ページ再設定３：Data_cout: {Data_count}")
   else:
     return # 関数を抜ける　(改ページ再設定不要)

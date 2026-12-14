@@ -112,7 +112,7 @@ def Read_CSV():
 def Create_BillState(df):
   # 研究室ごとに
   df_by_LaboCode = df[['利用者の研究室コード','利用者の研究室','利用料金（小計）']].groupby(['利用者の研究室コード','利用者の研究室']).agg({'利用料金（小計）':'sum'}).reset_index()
-  display(df_by_LaboCode)
+  #display(df_by_LaboCode)
 
   df_contents = df[['利用者の研究室コード','利用設備','利用者の研究室','利用者','利用料金（単価）','利用時間','利用料金（単位数）','利用料金（小計）','研究室費、私費','予約ID']]
   #display(df_contents[df_contents['利用者の研究室コード'] =='BIOSF'])

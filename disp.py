@@ -24,24 +24,7 @@ import gradio as gr
 # 日本語対応：　その後に実行するセルは正常に有効となる
 
 from gradio_i18n import Translate, gettext as _
-
-def display_pd(df):
-  # style設定
-  df['利用料金（小計）'] = df['利用料金（小計）'].map(lambda x: f"{x:,}" if pd.notna(x) else "")
-  styled_df = df.style.set_properties(
-    subset = ['利用料金（小計）'],
-    **{"text-align":"right"}
-  )
-  with gr.Blocks() as demo:
-      with Translate("translation.yaml",
-                placeholder_langs=["ja", "en"]) as lang:
-           table = gr.Dataframe(value=styled_df, interactive=False, label='機器分析料金')
-           # interactive=False：ユーザがセルを編集しない=pandasのdf.styleをそのままgr.Dataframeに渡すことで列を指定してスマートに右揃えできる     
-  demo.launch()
-
-# Dataframeを入力として使用する例
-
-def summarize(df):
+def samarize(df):
     if df is None:
         return "データがありません"
     else:
@@ -49,29 +32,40 @@ def summarize(df):
 
     return f"行数: {len(df)}\n列数: {len(df.columns)}"
 
-with gr.Blocks() as demo:
-    table = gr.Dataframe(
-        headers=["名前", "点数"],
-        row_count=3,
-        col_count=2,
-        label="入力表"
+def save_selacted(evt: gr.SelectData):
+    return {"index": evt.index, "value":evt.value, "row":evt.row_value}
+
+def run_on_click(selected):
+    if not selected:
+        return "先に行またはセルを選択してください"
+    #return f"実行結果 -> 選択行: {selected['row']} / 値：{selected['value']}"
+    return selected
+def display_pd(df):
+
+    selected_state = gr.State(None)
+
+    # style設定
+    df['利用料金（小計）'] = df['利用料金（小計）'].map(lambda x: f"{x:,}" if pd.notna(x) else "")
+    styled_df = df.style.set_properties(
+        subset = ['利用料金（小計）'],
+        **{"text-align":"right"}
     )
-    btn = gr.Button("集計")
-    out = gr.Textbox(label="結果")
+    with gr.Blocks() as demo:
+        with Translate("translation.yaml",
+                placeholder_langs=["ja", "en"]) as lang:
+                table = gr.Dataframe(value=styled_df, interactive=False, label='機器分析料金')
+                btn = gr.Button("PDF出力")
+                out = gr.Textbox(label="結果")
+                # interactive=False：ユーザがセルを編集しない=pandasのdf.styleをそのままgr.Dataframeに渡すことで列を指定してスマートに右揃えできる     
+                #table = gr.Dataframe(df)
+                table.select(fn=save_selacted, outputs=selected_state)
+                btn.click(fn=run_on_click, inputs=selected_state, outputs=out)
+                #btn.click(summarize, inputs=table, outputs=out)
+    demo.launch()
 
-    btn.click(summarize, inputs=table, outputs=out)
-#demo.launch()
-
-
-from gradio_i18n import Translate, gettext as _ # エイリアスをつけない
+# Dataframeを入力として使用する例
 
 
 
 
-def main():
-  print('----------- start ----------')
 
-  demo.launch()
-
-if __name__=="__main__":
-  main()
